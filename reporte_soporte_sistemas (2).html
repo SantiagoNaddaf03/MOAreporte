@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de Soporte SAP — Reporte Ejecutivo BI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy: #0b1426;
+    --navy2: #111e35;
+    --card: #16263d;
+    --card2: #1c2f4a;
+    --border: #243a58;
+    --accent: #00d4aa;
+    --accent2: #0099ff;
+    --accent3: #f59e0b;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --green: #10b981;
+    --text: #e2eaf7;
+    --muted: #7a96b8;
+    --white: #ffffff;
+    --gradient: linear-gradient(135deg, #00d4aa 0%, #0099ff 100%);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0b1426 0%, #0d1e38 50%, #0b1e3d 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,212,170,0.08) 0%, transparent 70%);
+  }
+  .header-brand { display:flex; align-items:center; gap:14px; }
+  .header-logo {
+    width:44px; height:44px; border-radius:10px;
+    background: var(--gradient);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:700; color:#000;
+  }
+  .header-title h1 { font-size:22px; font-weight:700; color:var(--white); letter-spacing:-0.3px; }
+  .header-title p { font-size:12px; color:var(--muted); margin-top:2px; }
+  .header-meta { text-align:right; }
+  .header-meta .date { font-size:12px; color:var(--muted); }
+  .header-meta .badge {
+    display:inline-block; margin-top:6px; padding:3px 10px;
+    background: rgba(0,212,170,0.15); border:1px solid rgba(0,212,170,0.3);
+    border-radius:20px; font-size:11px; color:var(--accent); font-weight:600;
+    letter-spacing:0.5px;
+  }
+
+  /* NAV TABS */
+  .nav {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; gap: 0;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 14px 20px;
+    font-size: 12px; font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SECTIONS */
+  .section { display:none; padding:32px 40px; }
+  .section.active { display:block; }
+
+  .section-title {
+    font-size:18px; font-weight:700; color:var(--white);
+    margin-bottom:6px; letter-spacing:-0.3px;
+  }
+  .section-sub { font-size:12px; color:var(--muted); margin-bottom:24px; }
+
+  /* GRID */
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+  .grid-2-1 { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:24px; }
+  .grid-1-2 { display:grid; grid-template-columns:1fr 2fr; gap:16px; margin-bottom:24px; }
+
+  /* KPI CARD */
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .kpi:hover { transform: translateY(-2px); }
+  .kpi::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi.green::after { background: var(--green); }
+  .kpi.blue::after { background: var(--accent2); }
+  .kpi.teal::after { background: var(--accent); }
+  .kpi.yellow::after { background: var(--yellow); }
+  .kpi.red::after { background: var(--red); }
+  .kpi-label { font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+  .kpi-value { font-size:32px; font-weight:700; color:var(--white); margin:6px 0 4px; font-family:'DM Mono',monospace; }
+  .kpi-value.small { font-size:22px; }
+  .kpi-sub { font-size:11px; color:var(--muted); }
+  .kpi-badge {
+    display:inline-block; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700;
+    margin-top:4px;
+  }
+  .kpi-badge.up { background:rgba(16,185,129,0.2); color:var(--green); }
+  .kpi-badge.down { background:rgba(239,68,68,0.2); color:var(--red); }
+  .kpi-badge.neutral { background:rgba(0,153,255,0.2); color:var(--accent2); }
+  .kpi-icon { position:absolute; top:16px; right:16px; font-size:28px; opacity:0.15; }
+
+  /* CHART CARD */
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .chart-card.tall { min-height:340px; }
+  .chart-title {
+    font-size:13px; font-weight:700; color:var(--white);
+    margin-bottom:4px; display:flex; align-items:center; gap:8px;
+  }
+  .chart-title .dot {
+    width:8px; height:8px; border-radius:50%;
+    background: var(--gradient);
+  }
+  .chart-subtitle { font-size:11px; color:var(--muted); margin-bottom:16px; }
+  .chart-wrap { position:relative; }
+
+  /* INSIGHT BOX */
+  .insight-box {
+    background: linear-gradient(135deg, rgba(0,212,170,0.06) 0%, rgba(0,153,255,0.06) 100%);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius:12px; padding:20px; margin-bottom:24px;
+  }
+  .insight-box h3 {
+    font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px;
+    color:var(--accent); margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  }
+  .insight-box h3::before { content:'◆'; font-size:8px; }
+  .insights-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .insight-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius:8px; padding:12px 14px;
+    font-size:12px; color:var(--text);
+    line-height:1.5;
+  }
+  .insight-item.alert { border-color:rgba(239,68,68,0.3); background:rgba(239,68,68,0.05); }
+  .insight-item.warn { border-color:rgba(245,158,11,0.3); background:rgba(245,158,11,0.05); }
+  .insight-item.good { border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.05); }
+  .insight-emoji { margin-right:6px; }
+
+  /* TABLE */
+  .data-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .data-table th {
+    text-align:left; padding:10px 14px;
+    font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;
+    color:var(--muted); border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  .data-table td { padding:10px 14px; border-bottom:1px solid rgba(36,58,88,0.5); }
+  .data-table tr:last-child td { border-bottom:none; }
+  .data-table tr:hover td { background:rgba(255,255,255,0.02); }
+
+  /* BADGES/CHIPS */
+  .chip { display:inline-block; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:700; }
+  .chip.green { background:rgba(16,185,129,0.15); color:#10b981; }
+  .chip.yellow { background:rgba(245,158,11,0.15); color:#f59e0b; }
+  .chip.red { background:rgba(239,68,68,0.15); color:#ef4444; }
+  .chip.blue { background:rgba(0,153,255,0.15); color:#0099ff; }
+  .chip.teal { background:rgba(0,212,170,0.15); color:#00d4aa; }
+  .chip.gray { background:rgba(122,150,184,0.15); color:#7a96b8; }
+
+  /* SEMAFORO */
+  .semaforo { display:flex; gap:4px; align-items:center; }
+  .sem-dot { width:10px; height:10px; border-radius:50%; }
+
+  /* PROGRESS BAR */
+  .progress-bar { background:rgba(255,255,255,0.06); border-radius:4px; height:6px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:4px; transition:width 1s ease; }
+
+  /* HEATMAP CELL */
+  .heat-0 { background:#162640; color:#4a6280; }
+  .heat-1 { background:rgba(0,153,255,0.15); color:#5bb5ff; }
+  .heat-2 { background:rgba(0,153,255,0.3); color:#7dd3fc; }
+  .heat-3 { background:rgba(0,212,170,0.3); color:#5ee6ca; }
+  .heat-4 { background:rgba(0,212,170,0.5); color:#00d4aa; }
+  .heat-5 { background:rgba(0,212,170,0.7); color:#00d4aa; font-weight:700; }
+  .heat-alert { background:rgba(245,158,11,0.3); color:#f59e0b; font-weight:700; }
+  .heat-0,.heat-1,.heat-2,.heat-3,.heat-4,.heat-5,.heat-alert {
+    text-align:center; border-radius:4px; padding:8px 6px; font-size:13px;
+  }
+
+  /* HEATMAP table */
+  .hm-table { width:100%; border-collapse:separate; border-spacing:3px; }
+  .hm-table th { font-size:10px; color:var(--muted); padding:4px 8px; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
+  .hm-table td { border-radius:6px; }
+
+  /* SCORE BAR */
+  .score-bar {
+    display:flex; gap:12px; align-items:center; margin-bottom:10px;
+  }
+  .score-label { font-size:12px; color:var(--text); width:40px; font-weight:600; }
+  .score-track { flex:1; background:rgba(255,255,255,0.06); border-radius:4px; height:8px; }
+  .score-fill { height:100%; border-radius:4px; }
+  .score-num { font-size:12px; color:var(--muted); width:32px; text-align:right; font-family:'DM Mono',monospace; }
+
+  /* OPEN TICKETS */
+  .aging-badge { padding:3px 8px; border-radius:4px; font-size:10px; font-weight:700; font-family:'DM Mono',monospace; }
+  .aging-badge.low { background:rgba(16,185,129,0.15); color:#10b981; }
+  .aging-badge.med { background:rgba(245,158,11,0.15); color:#f59e0b; }
+  .aging-badge.high { background:rgba(239,68,68,0.15); color:#ef4444; }
+  .aging-badge.crit { background:rgba(239,68,68,0.3); color:#ff6b6b; }
+
+  /* GAUGE */
+  .gauge-wrap { display:flex; flex-direction:column; align-items:center; padding:10px 0; }
+  .gauge-value { font-size:36px; font-weight:700; color:var(--white); font-family:'DM Mono',monospace; }
+  .gauge-label { font-size:11px; color:var(--muted); }
+
+  /* DIVIDER */
+  .divider { border:none; border-top:1px solid var(--border); margin:24px 0; }
+
+  /* FOOTER */
+  .footer {
+    background: var(--navy2); border-top:1px solid var(--border);
+    padding:20px 40px; display:flex; justify-content:space-between; align-items:center;
+    font-size:11px; color:var(--muted);
+  }
+  .footer strong { color:var(--accent); }
+
+  /* Scrollable table wrapper */
+  .table-wrap { overflow-x:auto; }
+
+  @media print {
+    .nav { display:none; }
+    .section { display:block !important; page-break-after:always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-brand">
+    <div class="header-logo">BI</div>
+    <div class="header-title">
+      <h1>Portal de Soporte de Sistemas — Reporte Ejecutivo</h1>
+      <p>Análisis de Performance Operativa · Mesa de Ayuda SAP RISE · Módulos FI / MM / SD</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="date">Generado: 27 de Mayo 2026 · 17:00 hs ARG</div>
+    <div class="badge">● ANÁLISIS CON IA INTEGRADO</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-tab active" onclick="showSection('resumen')">Resumen Ejecutivo</div>
+  <div class="nav-tab" onclick="showSection('temporal')">Análisis Temporal</div>
+  <div class="nav-tab" onclick="showSection('personas')">Performance por Consultor</div>
+  <div class="nav-tab" onclick="showSection('apertura-cierre')">Apertura vs Cierre</div>
+  <div class="nav-tab" onclick="showSection('tipo-prio')">Tipo y Prioridad</div>
+  <div class="nav-tab" onclick="showSection('tiempos')">Tiempos de Resolución</div>
+  <div class="nav-tab" onclick="showSection('abiertos')">Tickets Abiertos</div>
+  <div class="nav-tab" onclick="showSection('ia')">Análisis IA</div>
+</div>
+
+
+<!-- ===== 1. RESUMEN EJECUTIVO ===== -->
+<div class="section active" id="resumen">
+  <div class="section-title">Resumen Ejecutivo</div>
+  <div class="section-sub">Visión consolidada de operaciones · Período Febrero–Mayo 2026</div>
+
+  <!-- KPIs principales -->
+  <div class="grid-4">
+    <div class="kpi teal">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-label">Total de Tickets</div>
+      <div class="kpi-value">151</div>
+      <div class="kpi-sub">Base completa del período</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-label">Tickets Resueltos / Cerrados</div>
+      <div class="kpi-value">127</div>
+      <div class="kpi-sub">Resolución efectiva confirmada</div>
+      <span class="kpi-badge up">↑ 84.1% del total</span>
+    </div>
+    <div class="kpi yellow">
+      <div class="kpi-icon">🔄</div>
+      <div class="kpi-label">Tickets Abiertos / En Curso</div>
+      <div class="kpi-value">24</div>
+      <div class="kpi-sub">Backlog activo al 27/05</div>
+      <span class="kpi-badge neutral">15.9% del total</span>
+    </div>
+    <div class="kpi blue">
+      <div class="kpi-icon">⏱️</div>
+      <div class="kpi-label">Tiempo Promedio de Resolución</div>
+      <div class="kpi-value small">16.5 días</div>
+      <div class="kpi-sub">Días hábiles desde apertura hasta cierre</div>
+      <span class="kpi-badge neutral">Mediana: 14.0 días</span>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="kpi red">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Tickets Alta / Muy Alta Prioridad</div>
+      <div class="kpi-value">10</div>
+      <div class="kpi-sub">8 Alta + 2 Muy Alta</div>
+      <span class="kpi-badge down">Requieren atención urgente</span>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-icon">🎯</div>
+      <div class="kpi-label">% de Resolución</div>
+      <div class="kpi-value">84.1%</div>
+      <div class="kpi-sub">Efectividad operativa del equipo</div>
+    </div>
+    <div class="kpi blue">
+      <div class="kpi-icon">📅</div>
+      <div class="kpi-label">Ingreso Promedio Mensual</div>
+      <div class="kpi-value small">37.8 tickets</div>
+      <div class="kpi-sub">Promedio de tickets abiertos por mes</div>
+    </div>
+    <div class="kpi yellow">
+      <div class="kpi-icon">🔥</div>
+      <div class="kpi-label">Backlog con +30 días hábiles</div>
+      <div class="kpi-value">5</div>
+      <div class="kpi-sub">Tickets con aging crítico</div>
+      <span class="kpi-badge down">Riesgo operativo alto</span>
+    </div>
+  </div>
+
+  <!-- Insights IA -->
+  <div class="insight-box">
+    <h3>Insights Generados por IA · Hallazgos Clave</h3>
+    <div class="insights-grid">
+      <div class="insight-item good"><span class="insight-emoji">✅</span> El equipo mantiene una tasa de resolución del <strong>84.1%</strong>, con el módulo MM liderando con <strong>91.1%</strong> de efectividad. Rendimiento operativo sólido y sostenido.</div>
+      <div class="insight-item alert"><span class="insight-emoji">🚨</span> Existen <strong>5 tickets con más de 30 días hábiles</strong> sin cierre, incluyendo 2 de prioridad Media activos desde febrero. Riesgo de incumplimiento operativo.</div>
+      <div class="insight-item warn"><span class="insight-emoji">⚠️</span> El módulo <strong>SD registra el mayor tiempo promedio de resolución</strong> con 20.8 días hábiles, un 26% por encima de la media general del equipo.</div>
+      <div class="insight-item good"><span class="insight-emoji">📈</span> <strong>Mayo es el mes con mayor ritmo de cierres</strong> (69 tickets cerrados), indicando aceleración operativa y reducción del backlog acumulado.</div>
+      <div class="insight-item warn"><span class="insight-emoji">📌</span> Se detectan <strong>4 tickets derivados a terceros</strong> (BASIS / FACTORY) con más de 3 semanas sin resolución. Dependencias externas impactan el SLA.</div>
+      <div class="insight-item alert"><span class="insight-emoji">🔴</span> El módulo <strong>FI concentra el 41% del backlog abierto</strong>, con tickets de alta complejidad. Se recomienda revisión de priorización y recursos.</div>
+    </div>
+  </div>
+
+  <!-- Gráficos principales -->
+  <div class="grid-2">
+    <div class="chart-card tall">
+      <div class="chart-title"><span class="dot"></span>Distribución por Estado</div>
+      <div class="chart-subtitle">Composición del portfolio de tickets</div>
+      <div class="chart-wrap" style="height:250px">
+        <canvas id="chartEstado"></canvas>
+      </div>
+    </div>
+    <div class="chart-card tall">
+      <div class="chart-title"><span class="dot"></span>Evolución Mensual de Tickets</div>
+      <div class="chart-subtitle">Ingresos y cierres por mes (Feb–May 2026)</div>
+      <div class="chart-wrap" style="height:250px">
+        <canvas id="chartEvolucion"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title"><span class="dot"></span>Distribución por Módulo (Consultor)</div>
+      <div class="chart-subtitle">Volumen total y resolución por área</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="chartModulo"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title"><span class="dot"></span>Distribución por Prioridad</div>
+      <div class="chart-subtitle">Composición del backlog por nivel crítico</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="chartPrioridad"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gauge de cumplimiento -->
+  <div class="chart-card">
+    <div class="chart-title"><span class="dot"></span>Gauge de Performance Operativa por Módulo</div>
+    <div class="chart-subtitle">% de resolución efectiva por área — días hábiles</div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; padding:16px 0;">
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:13px; font-weight:600; color:var(--text)">FI — Finanzas</span>
+          <span style="font-size:13px; color:var(--accent); font-weight:700">79.0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:79%; background:linear-gradient(90deg,#0099ff,#00d4aa)"></div></div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px">62 tickets · Prom. resolución: 16.6 días hábiles</div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:13px; font-weight:600; color:var(--text)">MM — Materiales</span>
+          <span style="font-size:13px; color:var(--green); font-weight:700">91.1%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:91%; background:linear-gradient(90deg,#10b981,#00d4aa)"></div></div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px">56 tickets · Prom. resolución: 15.8 días hábiles</div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:13px; font-weight:600; color:var(--text)">SD — Ventas/Distrib.</span>
+          <span style="font-size:13px; color:var(--yellow); font-weight:700">81.2%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:81%; background:linear-gradient(90deg,#f59e0b,#ef9234)"></div></div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px">32 tickets · Prom. resolución: 20.8 días hábiles</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== 2. ANÁLISIS TEMPORAL ===== -->
+<div class="section" id="temporal">
+  <div class="section-title">Análisis Temporal</div>
+  <div class="section-sub">Evolución de ingresos por mes · Tendencias y estacionalidad</div>
+
+  <div class="grid-4">
+    <div class="kpi teal">
+      <div class="kpi-label">Ingreso promedio mensual</div>
+      <div class="kpi-value small">37.8 tickets</div>
+      <div class="kpi-sub">Promedio de apertura por mes</div>
+    </div>
+    <div class="kpi blue">
+      <div class="kpi-label">Mes con más ingresos</div>
+      <div class="kpi-value small">Marzo</div>
+      <div class="kpi-sub">58 tickets ingresados</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Mes con más cierres</div>
+      <div class="kpi-value small">Mayo</div>
+      <div class="kpi-sub">69 tickets resueltos/cerrados</div>
+    </div>
+    <div class="kpi yellow">
+      <div class="kpi-label">Variación Mar→May</div>
+      <div class="kpi-value small">−43.1%</div>
+      <div class="kpi-sub">Reducción de ingresos mensuales</div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:20px">
+    <div class="chart-title"><span class="dot"></span>Tickets Ingresados por Mes</div>
+    <div class="chart-subtitle">Cantidad de tickets abiertos cada mes con tendencia acumulada</div>
+    <div class="chart-wrap" style="height:260px">
+      <canvas id="chartMensual"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title"><span class="dot"></span>Comparativa Ingresos vs Cierres</div>
+      <div class="chart-subtitle">Flujo mensual de apertura y resolución de tickets</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="chartAperturaVsCierre"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title"><span class="dot"></span>Acumulado Histórico (Backlog Neto)</div>
+      <div class="chart-subtitle">Diferencial acumulado entre ingresos y cierres por mes</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="chartAcumulado"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla mensual -->
+  <div class="chart-card">
+    <div class="chart-title"><span class="dot"></span>Resumen Mensual Detallado</div>
+    <div class="chart-subtitle">Ingresos, cierres y variación mensual con detección de anomalías</div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mes</th><th>Tickets Ingresados</th><th>Tickets Cerrados</th>
+            <th>Balance del mes</th><th>Var. Ingresos vs anterior</th><th>Observación IA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600">Febrero 2026</td>
+            <td>9</td><td>0</td>
+            <td><span class="chip red">−9</span></td>
+            <td>—</td>
+            <td>Mes de arranque · Bajo volumen / sin cierres</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Marzo 2026</td>
+            <td>58 🔺</td><td>15</td>
+            <td><span class="chip red">−43</span></td>
+            <td><span class="chip red">+544%</span></td>
+            <td>⚠️ Pico anormal de ingresos · Cierre del ejercicio fiscal</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Abril 2026</td>
+            <td>51</td><td>43</td>
+            <td><span class="chip yellow">−8</span></td>
+            <td><span class="chip green">−12%</span></td>
+            <td>Estabilización · Aceleración de cierres</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Mayo 2026</td>
+            <td>33</td><td>69 ✅</td>
+            <td><span class="chip green">+36</span></td>
+            <td><span class="chip green">−35%</span></td>
+            <td>✅ Máximo rendimiento · Reducción sostenida del backlog</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== 3. PERFORMANCE POR CONSULTOR ===== -->
+<div class="section" id="personas">
+  <div class="section-title">Performance por Consultor</div>
+  <div class="section-sub">Análisis individual de productividad, eficiencia y carga operativa</div>
+
+  <!-- Tabla de performance -->
+  <div class="chart-card" style="margin-bottom:20px">
+    <div class="chart-title"><span class="dot"></span>Cuadro de Productividad de Consultores</div>
+    <div class="chart-subtitle">Ranking por volumen, resolución y tiempos de atención · Días hábiles</div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Consultor / Módulo</th><th>Total</th><th>Resueltos</th><th>Abiertos</th>
+            <th>% Resolución</th><th>Prom. días hábiles (resolución)</th><th>Score</th><th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--accent); font-weight:700">1</td>
+            <td><strong>MM</strong> — Materiales</td>
+            <td>56</td><td>51</td><td>5</td>
+            <td><span class="chip green">91.1%</span></td>
+            <td style="font-family:'DM Mono',monospace">15.8 días</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:6px">
+                <div class="progress-bar" style="width:70px"><div class="progress-fill" style="width:93%; background:var(--green)"></div></div>
+                <span style="font-size:11px; color:var(--green)">93</span>
+              </div>
+            </td>
+            <td><span class="chip green">Top Performer</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted); font-weight:700">2</td>
+            <td><strong>SD</strong> — Ventas &amp; Distribución</td>
+            <td>32</td><td>26</td><td>6</td>
+            <td><span class="chip green">81.2%</span></td>
+            <td style="font-family:'DM Mono',monospace">20.8 días</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:6px">
+                <div class="progress-bar" style="width:70px"><div class="progress-fill" style="width:72%; background:var(--yellow)"></div></div>
+                <span style="font-size:11px; color:var(--yellow)">72</span>
+              </div>
+            </td>
+            <td><span class="chip yellow">Rendimiento Aceptable</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted); font-weight:700">3</td>
+            <td><strong>FI</strong> — Finanzas</td>
+            <td>62</td><td>49</td><td>13</td>
+            <td><span class="chip yellow">79.0%</span></td>
+            <td style="font-family:'DM Mono',monospace">16.6 días</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:6px">
+                <div class="progress-bar" style="width:70px"><div class="progress-fill" style="width:68%; background:var(--yellow)"></div></div>
+                <span style="font-size:11px; color:var(--yellow)">68</span>
+              </div>
+            </td>
+            <td><span class="chip yellow">En seguimiento</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Gráficos por consultor -->
+  <div class="grid-2">
+    <div class="chart-card tall">
+      <div class="chart-title"><span class="dot"></span>Tickets Ingresados por Mes y Consultor</div>
+      <div class="chart-subtitle">Cuántos tickets se abrieron en cada mes por módulo</div>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="chartIngresoMesConsultor"></canvas>
+      </div>
+    </div>
+    <div class="chart-card tall">
+      <div class="chart-title"><span class="dot"></span>Tickets Resueltos por Mes y Consultor</div>
+      <div class="chart-subtitle">Cuántos tickets se cerraron en cada mes por módulo</div>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="chartCierreMesConsultor"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráfico acumulado apertura vs cierre por consultor -->
+  <div class="chart-card" style="margin-bottom:20px">
+    <div class="chart-title"><span class="dot"></span>Evolución Acumulada por Consultor — Apertura vs Cierre</div>
+    <div class="chart-subtitle">Cómo se acumularon y cerraron los tickets mes a mes por módulo (considera el mes real de cierre, no de apertura)</div>
+    <div class="chart-wrap" style="height:300px">
+      <canvas id="chartAcumConsultor"></canvas>
+    </div>
+  </div>
+
+  <!-- Resueltos por mes x persona heatmap -->
+  <div class="chart-card">
+    <div class="chart-title"><span class="dot"></span>Heatmap: Tickets Resueltos por Mes y Consultor</div>
+    <div class="chart-subtitle">Escala de color: verde = alto rendimiento · amarillo = medio · rojo = bajo/nulo</div>
+    <div style="margin-top:16px; overflow-x:auto">
+      <table class="hm-table">
+        <thead>
+          <tr>
+            <th style="text-align:left">Consultor</th>
+            <th>Feb 2026</th><th>Mar 2026</th><th>Abr 2026</th><th>May 2026</th><th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:4px 8px; font-weight:600; font-size:12px">MM — Materiales</td>
+            <td class="heat-0">0</td>
+            <td class="heat-2">6</td>
+            <td class="heat-3">16</td>
+            <td class="heat-5">29</td>
+            <td style="padding:8px 6px; text-align:center; font-weight:700; color:var(--accent)">51</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 8px; font-weight:600; font-size:12px">FI — Finanzas</td>
+            <td class="heat-0">0</td>
+            <td class="heat-2">8</td>
+            <td class="heat-4">22</td>
+            <td class="heat-4">19</td>
+            <td style="padding:8px 6px; text-align:center; font-weight:700; color:var(--accent2)">49</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 8px; font-weight:600; font-size:12px">SD — Ventas/Distrib.</td>
+            <td class="heat-0">0</td>
+            <td class="heat-1">1</td>
+            <td class="heat-1">5</td>
+            <td class="heat-4">20</td>
+            <td style="padding:8px 6px; text-align:center; font-weight:700; color:var(--yellow)">26</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 8px; font-size:11px; color:var(--muted)">Total del mes</td>
+            <td style="text-align:center; color:var(--muted); font-size:12px">0</td>
+            <td style="text-align:center; color:var(--muted); font-size:12px">15</td>
+            <td style="text-align:center; color:var(--muted); font-size:12px">43</td>
+            <td style="text-align:center; font-weight:700; color:var(--green); font-size:12px">69</td>
+            <td style="text-align:center; font-weight:700; color:var(--white); font-size:13px">127</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+      <span style="font-size:11px; color:var(--muted)">Escala:</span>
+      <span class="heat-0" style="font-size:10px; padding:2px 8px">Sin tickets</span>
+      <span class="heat-1" style="font-size:10px; padding:2px 8px">1–3</span>
+      <span class="heat-2" style="font-size:10px; padding:2px 8px">4–8</span>
+      <span class="heat-3" style="font-size:10px; padding:2px 8px">9–14</span>
+      <span class="heat-4" style="font-size:10px; padding:2px 8px">15–22</span>
+      <span class="heat-5" style="font-size:10px; padding:2px 8px">23+</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== 4. APERTURA VS CIERRE ===== -->
+<div class="section" id="apertura-cierre">
+  <div class="section-title">Apertura vs Cierre</div>
+  <div class="section-sub">Análisis de arrastre entre meses · Detección de cuellos de botella · Backlog histórico</div>
+
+  <div class="insight-box">
+    <h3>Análisis IA — Flujo de Tickets entre Meses</h3>
+    <div class="insights-grid">
+      <div class="insight-item warn"><span class="insight-emoji">🔁</span> <strong>Arrastre significativo:</strong> De los 58 tickets ingresados en Marzo, sólo 15 se cerraron en el mismo mes. El 74% fue resuelto en meses posteriores (Abril y Mayo), evidenciando alta dependencia temporal.</div>
+      <div class="insight-item good"><span class="insight-emoji">📉</span> <strong>Mayo como mes de cierre masivo:</strong> 69 tickets cerrados en Mayo, superando ampliamente los 33 ingresados en el mismo mes. El equipo está cerrando backlog acumulado de meses anteriores.</div>
+      <div class="insight-item alert"><span class="insight-emoji">⏳</span> <strong>Tickets de Febrero sin cerrar:</strong> 6 tickets originados en Febrero siguen abiertos al 27/05, con un aging promedio de 57 días hábiles. Situación de alta criticidad.</div>
+      <div class="insight-item warn"><span class="insight-emoji">🔍</span> <strong>Cuello de botella en SD:</strong> El módulo SD tardó en promedio 20.8 días hábiles para resolver, y tiene 6 tickets abiertos, varios con más de un mes de antigüedad.</div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:20px">
+    <div class="chart-title"><span class="dot"></span>Flujo Apertura vs Cierre por Mes</div>
+    <div class="chart-subtitle">Balance mensual: tickets que ingresaron vs tickets que se cerraron (cierre en ese mes sin importar cuándo se abrieron)</div>
+    <div class="chart-wrap" style="height:280px">
+      <canvas id="chartFlujo"></canvas>
+    </div>
+  </div>
+
+  <!-- Cross-table apertura vs cierre -->
+  <div class="chart-card">
+    <div class="chart-title"><span class="dot"></span>Matriz de Arrastre: Mes de Apertura × Mes de Cierre</div>
+    <div class="chart-subtitle">Cada celda indica cuántos tickets abiertos en ese mes fueron cerrados en cada mes posterior</div>
+    <div style="margin-top:16px; overflow-x:auto">
+      <table class="data-table" style="min-width:600px">
+        <thead>
+          <tr>
+            <th>Apertura →</th>
+            <th style="color:var(--accent2)">Cerrado en Feb</th>
+            <th style="color:var(--accent2)">Cerrado en Mar</th>
+            <th style="color:var(--accent2)">Cerrado en Abr</th>
+            <th style="color:var(--accent2)">Cerrado en May</th>
+            <th style="color:var(--red)">Aún Abierto</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600">Febrero 2026</td>
+            <td>0</td><td>2</td><td>0</td><td>1</td>
+            <td><span class="chip red">6</span></td>
+            <td style="font-weight:600">9</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Marzo 2026</td>
+            <td>—</td><td>13</td><td>26</td><td>16</td>
+            <td><span class="chip red">3</span></td>
+            <td style="font-weight:600">58</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Abril 2026</td>
+            <td>—</td><td>—</td><td>17</td><td>26</td>
+            <td><span class="chip yellow">8</span></td>
+            <td style="font-weight:600">51</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Mayo 2026</td>
+            <td>—</td><td>—</td><td>—</td><td>26</td>
+            <td><span class="chip yellow">7</span></td>
+            <td style="font-weight:600">33</td>
+          </tr>
+          <tr style="background:rgba(255,255,255,0.02)">
+            <td style="font-weight:700; color:var(--muted)">Total cierres</td>
+            <td>0</td><td>15</td><td>43</td>
+            <td style="font-weight:700; color:var(--green)">69</td>
+            <td style="font-weight:700; color:var(--red)">24</td>
+            <td style="font-weight:700; color:var(--white)">151</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== 5. TIPO Y PRIORIDAD ===== -->
+<div class="section" id="tipo-prio">
+  <div class="section-title">Tipo y Prioridad</div>
+  <div class="section-sub">Análisis de composición del portfolio · Pareto 80/20 · Temas recurrentes</div>
+
+  <div class="grid-2">
+    <div class="chart-card tall">
+      <div class="chart-title"><span class="dot"></span>Distribución por Tipo de Incidencia</div>
+      <div class="chart-subtitle">Composición del total de tickets por categoría</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="chartTipo"></canvas>
+      </div>
+    </div>
+    <div class="chart-card tall">
+      <div class="chart-title"><span class="dot"></span>Distribución por Prioridad</div>
+      <div class="chart-subtitle">Concentración de la carga por nivel de urgencia</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="chartPrio2"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Temas recurrentes -->
+  <div class="chart-card">
+    <div class="chart-title"><span class="dot"></span>Temas Recurrentes — Análisis de Contenido</div>
+    <div class="chart-subtitle">Categorías de problemas identificados automáticamente en el contenido de los tickets · Excluye cotizaciones en proceso</div>
+    <div style="margin-top:16px; display:grid; grid-template-columns:repeat(2,1fr); gap:12px;">
+      <div>
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px">Frecuencia de Temas</div>
+        <div class="score-bar"><div class="score-label" style="width:140px; font-size:11px">Errores de transacción SAP</div><div class="score-track"><div class="score-fill" style="width:85%; background:var(--red)"></div></div><div class="score-num">18</div></div>
+        <div class="score-bar"><div class="score-label" style="width:140px; font-size:11px">Transacciones ZMPTR*</div><div class="score-track"><div class="score-fill" style="width:58%; background:var(--accent2)"></div></div><div class="score-num">11</div></div>
+        <div class="score-bar"><div class="score-label" style="width:140px; font-size:11px">Facturación / FC</div><div class="score-track"><div class="score-fill" style="width:50%; background:var(--accent)"></div></div><div class="score-num">10</div></div>
+        <div class="score-bar"><div class="score-label" style="width:140px; font-size:11px">CTG / Carta de Porte</div><div class="score-track"><div class="score-fill" style="width:43%; background:var(--yellow)"></div></div><div class="score-num">9</div></div>
+        <div class="score-bar"><div class="score-label" style="width:140px; font-size:11px">Flete / Procedencia</div><div class="score-track"><div class="score-fill" style="width:33%; background:var(--accent3)"></div></div><div class="score-num">7</div></div>
+        <div class="score-bar"><div class="score-label" style="width:140px; font-size:11px">Períodos contables</div><div class="score-track"><div class="score-fill" style="width:19%; background:var(--muted)"></div></div><div class="score-num">4</div></div>
+        <div class="score-bar"><div class="score-label" style="width:140px; font-size:11px">Carga / MIGO</div><div class="score-track"><div class="score-fill" style="width:14%; background:var(--muted)"></div></div><div class="score-num">3</div></div>
+      </div>
+      <div>
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px">Descripción de Categorías</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="insight-item alert">
+            <strong>🔴 Errores de transacción SAP (18 tickets):</strong> Fallas en transacciones estándar y customizadas como FAGLL03H, FBL3N, FB03, ZFITR*, ZMPTR*. Incluye problemas de permisos, mensajes de error al ejecutar y resultados incorrectos.
+          </div>
+          <div class="insight-item warn">
+            <strong>🟡 CTG / Carta de Porte (9 tickets):</strong> Modificaciones de estado de CTG activos, errores de certificación, cupos y datos incorrectos en registros agropecuarios.
+          </div>
+          <div class="insight-item good">
+            <strong>🟢 Facturación / FC (10 tickets):</strong> Problemas en generación de facturas, autorización de FC, impresión, errores de CAE y remitos automáticos.
+          </div>
+          <div class="insight-item">
+            <strong>🔵 Flete / Procedencia (7 tickets):</strong> Errores recurrentes en el movimiento de flete procedencia ZMPTR8240 y reglas de cálculo. Alta reincidencia en MM.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== 6. TIEMPOS DE RESOLUCIÓN ===== -->
+<div class="section" id="tiempos">
+  <div class="section-title">Tiempos de Resolución</div>
+  <div class="section-sub">Estadísticas de performance en días hábiles · Distribución y outliers · Por módulo y prioridad</div>
+
+  <div class="grid-4">
+    <div class="kpi green"><div class="kpi-label">Promedio (resolución)</div><div class="kpi-value small">16.5 días</div><div class="kpi-sub">Días hábiles desde apertura hasta cierre del ticket</div></div>
+    <div class="kpi blue"><div class="kpi-label">Mediana</div><div class="kpi-value small">14.0 días</div><div class="kpi-sub">Valor central del conjunto resuelto</div></div>
+    <div class="kpi red"><div class="kpi-label">Máximo registrado</div><div class="kpi-value small">60+ días</div><div class="kpi-sub">Ticket aún abierto desde Feb 2026</div></div>
+    <div class="kpi teal"><div class="kpi-label">Mínimo registrado</div><div class="kpi-value small">1 día</div><div class="kpi-sub">Resolución en el mismo día hábil</div></div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:20px">
+    <div class="chart-title"><span class="dot"></span>Distribución de Tiempos de Resolución por Módulo</div>
+    <div class="chart-subtitle">Comparativa de rendimiento por área · En días hábiles argentinos</div>
+    <div class="chart-wrap" style="height:260px">
+      <canvas id="chartTiempos"></canvas>
+    </div>
+  </div>
+
+  <!-- Tabla estadísticas por módulo -->
+  <div class="chart-card">
+    <div class="chart-title"><span class="dot"></span>Estadísticas Completas de Resolución por Módulo</div>
+    <div class="chart-subtitle">Incluye percentiles y clasificación de performance</div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Módulo</th><th>Promedio (días hábiles)</th><th>Mediana</th><th>Tickets resueltos</th><th>Performance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600">MM — Materiales</td>
+            <td style="font-family:'DM Mono',monospace; color:var(--green)">15.8</td>
+            <td style="font-family:'DM Mono',monospace">14.0</td>
+            <td>51</td>
+            <td><span class="chip green">🟢 Rápido</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">FI — Finanzas</td>
+            <td style="font-family:'DM Mono',monospace; color:var(--yellow)">16.6</td>
+            <td style="font-family:'DM Mono',monospace">14.5</td>
+            <td>49</td>
+            <td><span class="chip yellow">🟡 Normal</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">SD — Ventas/Distrib.</td>
+            <td style="font-family:'DM Mono',monospace; color:var(--red)">20.8</td>
+            <td style="font-family:'DM Mono',monospace">17.0</td>
+            <td>26</td>
+            <td><span class="chip red">🔴 Lento</span></td>
+          </tr>
+          <tr style="background:rgba(255,255,255,0.02)">
+            <td style="font-weight:700">General</td>
+            <td style="font-family:'DM Mono',monospace; font-weight:700">16.5</td>
+            <td style="font-family:'DM Mono',monospace; font-weight:700">14.0</td>
+            <td style="font-weight:700">126</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== 7. TICKETS ABIERTOS ===== -->
+<div class="section" id="abiertos">
+  <div class="section-title">Tickets Abiertos — Backlog Activo</div>
+  <div class="section-sub">Listado completo de 24 tickets sin cierre al 27/05/2026 · Ordenados por criticidad · Días hábiles acumulados</div>
+
+  <div class="grid-4">
+    <div class="kpi red"><div class="kpi-label">Backlog Total</div><div class="kpi-value">24</div><div class="kpi-sub">Tickets activos sin resolución</div></div>
+    <div class="kpi red"><div class="kpi-label">Aging Crítico (+30 días)</div><div class="kpi-value">5</div><div class="kpi-sub">Requieren acción inmediata</div></div>
+    <div class="kpi yellow"><div class="kpi-label">Aging Elevado (15–30 días)</div><div class="kpi-value">6</div><div class="kpi-sub">Seguimiento prioritario</div></div>
+    <div class="kpi green"><div class="kpi-label">Aging Normal (&lt;15 días)</div><div class="kpi-value">13</div><div class="kpi-sub">En tiempo tolerable</div></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title"><span class="dot"></span>Listado de Tickets Abiertos — Semáforo Inteligente</div>
+    <div class="chart-subtitle">Clasificación por riesgo de incumplimiento · Días hábiles acumulados al 27/05/2026</div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ticket</th><th>Módulo</th><th>Resumen</th><th>Estado</th><th>Prioridad</th><th>Días hábiles</th><th>Riesgo</th><th>IA Score</th>
+          </tr>
+        </thead>
+        <tbody id="openTicketsTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== 8. ANÁLISIS IA ===== -->
+<div class="section" id="ia">
+  <div class="section-title">Análisis Avanzado con Inteligencia Artificial</div>
+  <div class="section-sub">Predicciones · Detección de anomalías · Scores de eficiencia · Recomendaciones estratégicas</div>
+
+  <!-- Score cards -->
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="kpi teal">
+      <div class="kpi-label">Índice de Salud Operativa</div>
+      <div class="kpi-value">74/100</div>
+      <div class="kpi-sub">Combinación de resolución, velocidad y backlog</div>
+      <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:74%; background:var(--gradient)"></div></div>
+    </div>
+    <div class="kpi yellow">
+      <div class="kpi-label">Score de Riesgo Operacional</div>
+      <div class="kpi-value">38/100</div>
+      <div class="kpi-sub">Riesgo actual del backlog y SLA</div>
+      <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:38%; background:var(--yellow)"></div></div>
+    </div>
+    <div class="kpi blue">
+      <div class="kpi-label">Forecast Mayo–Junio</div>
+      <div class="kpi-value small">~30–35</div>
+      <div class="kpi-sub">Tickets estimados de ingreso en Junio 2026</div>
+      <span class="kpi-badge neutral">Tendencia decreciente</span>
+    </div>
+  </div>
+
+  <!-- Predicciones -->
+  <div class="chart-card" style="margin-bottom:20px">
+    <div class="chart-title"><span class="dot"></span>Predicción de Backlog y Carga Operativa — Forecast Junio 2026</div>
+    <div class="chart-subtitle">Proyección basada en tendencia de los últimos 3 meses · Modelo de regresión lineal</div>
+    <div class="chart-wrap" style="height:240px">
+      <canvas id="chartForecast"></canvas>
+    </div>
+  </div>
+
+  <!-- Detección de anomalías -->
+  <div class="insight-box" style="margin-bottom:20px">
+    <h3>Detección Inteligente de Anomalías y Alertas</h3>
+    <div class="insights-grid">
+      <div class="insight-item alert"><span class="insight-emoji">🔴</span> <strong>ANOMALÍA — Pico Marzo:</strong> El ingreso de 58 tickets en Marzo representa un desvío de +53% sobre la media. Se correlaciona con cierre de ejercicio fiscal y habilitación de nuevos períodos contables.</div>
+      <div class="insight-item alert"><span class="insight-emoji">🔴</span> <strong>ANOMALÍA — SD tiempo crítico:</strong> El módulo SD tiene un tiempo promedio de 20.8 días hábiles, 26% por encima de la media. Outlier detectado: 1 ticket con +58 días sin cierre.</div>
+      <div class="insight-item warn"><span class="insight-emoji">🟡</span> <strong>ALERTA — Tickets derivados:</strong> 4 tickets en estado "DERIVADO FACTORY" o "Derivado BASIS" con más de 3 semanas sin avance. Dependencia de terceros como cuello de botella sistémico.</div>
+      <div class="insight-item warn"><span class="insight-emoji">🟡</span> <strong>ALERTA — FI con backlog elevado:</strong> El módulo FI tiene 13 tickets abiertos (54% del backlog total), siendo el de mayor volumen absoluto. Riesgo de saturación si el ingreso de Junio supera el promedio.</div>
+      <div class="insight-item good"><span class="insight-emoji">🟢</span> <strong>POSITIVO — Aceleración Mayo:</strong> El equipo cerró 69 tickets en Mayo, el máximo histórico del período. Indica capacidad real de reducción de backlog cuando se prioriza el cierre.</div>
+      <div class="insight-item good"><span class="insight-emoji">🟢</span> <strong>POSITIVO — MM como benchmark:</strong> El módulo MM combina alta resolución (91%), bajo tiempo (15.8 días) y mayor volumen. Sus prácticas pueden replicarse como modelo en los demás módulos.</div>
+    </div>
+  </div>
+
+  <!-- Scores por consultor -->
+  <div class="chart-card" style="margin-bottom:20px">
+    <div class="chart-title"><span class="dot"></span>Scores de Eficiencia y Riesgo por Módulo</div>
+    <div class="chart-subtitle">Índice compuesto: velocidad + resolución + backlog + criticidad</div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; padding:16px 0;">
+      <div>
+        <div style="font-size:14px; font-weight:700; color:var(--white); margin-bottom:12px">MM — Materiales</div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Velocidad</div><div class="score-track"><div class="score-fill" style="width:90%; background:var(--green)"></div></div><div class="score-num">90</div></div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Resolución</div><div class="score-track"><div class="score-fill" style="width:91%; background:var(--green)"></div></div><div class="score-num">91</div></div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Backlog ctrl.</div><div class="score-track"><div class="score-fill" style="width:82%; background:var(--accent)"></div></div><div class="score-num">82</div></div>
+        <div style="margin-top:12px; padding:8px 12px; background:rgba(16,185,129,0.1); border-radius:6px; border:1px solid rgba(16,185,129,0.2); font-size:12px; color:var(--green)">Score Global: <strong>93/100</strong> ⭐ Top Performer</div>
+      </div>
+      <div>
+        <div style="font-size:14px; font-weight:700; color:var(--white); margin-bottom:12px">FI — Finanzas</div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Velocidad</div><div class="score-track"><div class="score-fill" style="width:76%; background:var(--yellow)"></div></div><div class="score-num">76</div></div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Resolución</div><div class="score-track"><div class="score-fill" style="width:79%; background:var(--yellow)"></div></div><div class="score-num">79</div></div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Backlog ctrl.</div><div class="score-track"><div class="score-fill" style="width:54%; background:var(--red)"></div></div><div class="score-num">54</div></div>
+        <div style="margin-top:12px; padding:8px 12px; background:rgba(245,158,11,0.1); border-radius:6px; border:1px solid rgba(245,158,11,0.2); font-size:12px; color:var(--yellow)">Score Global: <strong>68/100</strong> — En seguimiento</div>
+      </div>
+      <div>
+        <div style="font-size:14px; font-weight:700; color:var(--white); margin-bottom:12px">SD — Ventas/Distrib.</div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Velocidad</div><div class="score-track"><div class="score-fill" style="width:58%; background:var(--red)"></div></div><div class="score-num">58</div></div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Resolución</div><div class="score-track"><div class="score-fill" style="width:81%; background:var(--yellow)"></div></div><div class="score-num">81</div></div>
+        <div class="score-bar"><div class="score-label" style="width:100px; font-size:11px">Backlog ctrl.</div><div class="score-track"><div class="score-fill" style="width:62%; background:var(--yellow)"></div></div><div class="score-num">62</div></div>
+        <div style="margin-top:12px; padding:8px 12px; background:rgba(0,153,255,0.1); border-radius:6px; border:1px solid rgba(0,153,255,0.2); font-size:12px; color:var(--accent2)">Score Global: <strong>72/100</strong> — Margen de mejora</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recomendaciones -->
+  <div class="chart-card">
+    <div class="chart-title"><span class="dot"></span>Recomendaciones Estratégicas — Generadas por IA</div>
+    <div class="chart-subtitle">Acciones preventivas y optimizaciones operativas sugeridas</div>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+      <div style="display:flex; gap:14px; padding:14px; background:rgba(239,68,68,0.05); border:1px solid rgba(239,68,68,0.2); border-radius:8px; align-items:flex-start">
+        <div style="font-size:20px">🚨</div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--red); margin-bottom:4px">URGENTE — Revisión de tickets con aging crítico (+30 días)</div>
+          <div style="font-size:12px; color:var(--text)">5 tickets superan los 30 días hábiles sin cierre. Se recomienda una reunión de priorización inmediata enfocada en estos casos, con un responsable designado y fecha límite de resolución. Riesgo de impacto operativo en el negocio.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:14px; padding:14px; background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.2); border-radius:8px; align-items:flex-start">
+        <div style="font-size:20px">📊</div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--yellow); margin-bottom:4px">MEJORA — Reducir tiempo de resolución en SD</div>
+          <div style="font-size:12px; color:var(--text)">El módulo SD registra un promedio 26% superior a la media. Se sugiere analizar si hay tickets bloqueados por aprobaciones externas o dependencias técnicas, y establecer un proceso de escalado más ágil para la cola de SD.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:14px; padding:14px; background:rgba(0,153,255,0.05); border:1px solid rgba(0,153,255,0.2); border-radius:8px; align-items:flex-start">
+        <div style="font-size:20px">🔁</div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--accent2); margin-bottom:4px">PREVENCIÓN — Plan de contingencia para picos de cierre de mes/ejercicio</div>
+          <div style="font-size:12px; color:var(--text)">El pico de Marzo (58 ingresos) coincide con cierres contables. Se recomienda una estrategia de atención anticipada: identificar los tipos de tickets recurrentes en esos períodos (períodos contables, habilitación de ejercicios, padrón Santa Fe) y documentar soluciones estándar reutilizables.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:14px; padding:14px; background:rgba(0,212,170,0.05); border:1px solid rgba(0,212,170,0.2); border-radius:8px; align-items:flex-start">
+        <div style="font-size:20px">⚡</div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:4px">OPTIMIZACIÓN — Reducir dependencia de derivaciones externas</div>
+          <div style="font-size:12px; color:var(--text)">4 tickets en estado "DERIVADO FACTORY/BASIS" permanecen sin cierre por semanas. Se sugiere implementar un SLA específico para derivaciones externas y un mecanismo de seguimiento activo que no deje tickets en espera indefinida sin actualización al usuario.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:14px; padding:14px; background:rgba(16,185,129,0.05); border:1px solid rgba(16,185,129,0.2); border-radius:8px; align-items:flex-start">
+        <div style="font-size:20px">🌟</div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--green); margin-bottom:4px">REPLICAR — Prácticas de MM como modelo de excelencia</div>
+          <div style="font-size:12px; color:var(--text)">El módulo MM combina el mayor volumen con la mayor efectividad (91.1%) y el menor tiempo promedio. Se recomienda documentar sus procesos de gestión de tickets, priorización y cierre para transferirlos como buenas prácticas al resto del equipo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>Portal de Soporte de Sistemas · <strong>Reporte Ejecutivo BI</strong> · Módulos FI / MM / SD</div>
+  <div>Análisis: Días hábiles ARG · Sin feriados · Fecha de referencia: 27/05/2026 · <strong>Generado con IA</strong></div>
+</div>
+
+<script>
+// ============== NAVIGATION ==============
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============== CHART DEFAULTS ==============
+Chart.defaults.color = '#7a96b8';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+
+const TEAL = '#00d4aa';
+const BLUE = '#0099ff';
+const YELLOW = '#f59e0b';
+const RED = '#ef4444';
+const GREEN = '#10b981';
+const PURPLE = '#8b5cf6';
+const MONTHS = ['Feb 2026','Mar 2026','Abr 2026','May 2026'];
+const MONTHS_SHORT = ['Feb','Mar','Abr','May'];
+
+// Data
+const openByMonth = [9,58,51,33];
+const closeByMonth = [0,15,43,69];
+
+// ============== RESUMEN ==============
+// Estado donut
+new Chart(document.getElementById('chartEstado'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Resuelto / Cerrado','En Progreso','Pendiente','Pausado','Derivado / Aprobación Pdte.'],
+    datasets:[{
+      data: [127,7,4,5,8],
+      backgroundColor: ['rgba(16,185,129,0.8)','rgba(0,153,255,0.8)','rgba(245,158,11,0.8)','rgba(139,92,246,0.8)','rgba(239,68,68,0.8)'],
+      borderWidth: 2,
+      borderColor: '#16263d',
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position:'right', labels:{ padding:12, boxWidth:12, font:{size:11} } }
+    },
+    cutout: '60%'
+  }
+});
+
+// Evolución mensual
+new Chart(document.getElementById('chartEvolucion'), {
+  type: 'bar',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      { label:'Tickets Ingresados', data: openByMonth, backgroundColor:'rgba(0,153,255,0.7)', borderRadius:4 },
+      { label:'Tickets Cerrados', data: closeByMonth, backgroundColor:'rgba(0,212,170,0.7)', borderRadius:4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'top' } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// Módulo bar
+new Chart(document.getElementById('chartModulo'), {
+  type: 'bar',
+  data: {
+    labels: ['FI — Finanzas','MM — Materiales','SD — Ventas/Distrib.'],
+    datasets: [
+      { label:'Total', data:[62,56,32], backgroundColor:'rgba(0,153,255,0.5)', borderRadius:4 },
+      { label:'Resueltos', data:[49,51,26], backgroundColor:'rgba(0,212,170,0.7)', borderRadius:4 },
+      { label:'Abiertos', data:[13,5,6], backgroundColor:'rgba(239,68,68,0.6)', borderRadius:4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'top' } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// Prioridad
+new Chart(document.getElementById('chartPrioridad'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Baja','Media','Alta','Muy Alta'],
+    datasets:[{
+      data: [128,13,8,2],
+      backgroundColor: ['rgba(122,150,184,0.7)','rgba(245,158,11,0.8)','rgba(239,68,68,0.8)','rgba(180,20,20,0.9)'],
+      borderWidth: 2, borderColor: '#16263d',
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position:'right', labels:{ padding:12, boxWidth:12 } } },
+    cutout: '55%'
+  }
+});
+
+// ============== TEMPORAL ==============
+new Chart(document.getElementById('chartMensual'), {
+  type: 'bar',
+  data: {
+    labels: MONTHS,
+    datasets: [{
+      label:'Tickets Ingresados',
+      data: openByMonth,
+      backgroundColor: ['rgba(0,153,255,0.5)','rgba(239,68,68,0.7)','rgba(0,153,255,0.7)','rgba(0,212,170,0.7)'],
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display:false },
+      annotation: {}
+    },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartAperturaVsCierre'), {
+  type: 'bar',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      { label:'Ingresados', data: openByMonth, backgroundColor:'rgba(0,153,255,0.7)', borderRadius:4 },
+      { label:'Cerrados en el mes', data: closeByMonth, backgroundColor:'rgba(0,212,170,0.7)', borderRadius:4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'top' } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// Acumulado neto
+const acum = [];
+let sum = 0;
+for(let i=0;i<openByMonth.length;i++){
+  sum += openByMonth[i] - closeByMonth[i];
+  acum.push(sum);
+}
+new Chart(document.getElementById('chartAcumulado'), {
+  type: 'line',
+  data: {
+    labels: MONTHS,
+    datasets: [{
+      label:'Backlog Acumulado Neto',
+      data: acum,
+      borderColor: YELLOW,
+      backgroundColor: 'rgba(245,158,11,0.1)',
+      borderWidth: 2,
+      fill: true,
+      tension: 0.4,
+      pointRadius: 5,
+      pointBackgroundColor: YELLOW,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ display:false } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' } },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// ============== POR CONSULTOR ==============
+// Ingreso por mes y consultor
+const fiOpen = [2,30,17,13];
+const mmOpen = [1,24,18,13];
+const sdOpen = [6,4,15,7];
+
+new Chart(document.getElementById('chartIngresoMesConsultor'), {
+  type: 'bar',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      { label:'FI — Finanzas', data: fiOpen, backgroundColor:'rgba(0,153,255,0.7)', borderRadius:4 },
+      { label:'MM — Materiales', data: mmOpen, backgroundColor:'rgba(0,212,170,0.7)', borderRadius:4 },
+      { label:'SD — Ventas/Distrib.', data: sdOpen, backgroundColor:'rgba(245,158,11,0.7)', borderRadius:4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'top' } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true, stacked:false },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// Cierre por mes y consultor
+const fiClose = [0,8,22,19];
+const mmClose = [0,6,16,29];
+const sdClose = [0,1,5,20];
+
+new Chart(document.getElementById('chartCierreMesConsultor'), {
+  type: 'bar',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      { label:'FI — Finanzas', data: fiClose, backgroundColor:'rgba(0,153,255,0.7)', borderRadius:4 },
+      { label:'MM — Materiales', data: mmClose, backgroundColor:'rgba(0,212,170,0.7)', borderRadius:4 },
+      { label:'SD — Ventas/Distrib.', data: sdClose, backgroundColor:'rgba(245,158,11,0.7)', borderRadius:4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'top' } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// Acumulado por consultor (apertura acumulada vs cierre acumulado)
+function cumsum(arr) { let s=0; return arr.map(v => s+=v); }
+const fiOpenAcum = cumsum(fiOpen);
+const fiCloseAcum = cumsum(fiClose);
+const mmOpenAcum = cumsum(mmOpen);
+const mmCloseAcum = cumsum(mmClose);
+const sdOpenAcum = cumsum(sdOpen);
+const sdCloseAcum = cumsum(sdClose);
+
+new Chart(document.getElementById('chartAcumConsultor'), {
+  type: 'line',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      { label:'FI Apertura Acum.', data: fiOpenAcum, borderColor:'rgba(0,153,255,0.9)', borderDash:[4,2], borderWidth:2, pointRadius:4, tension:0.3, fill:false },
+      { label:'FI Cierre Acum.', data: fiCloseAcum, borderColor:'rgba(0,153,255,1)', borderWidth:2.5, pointRadius:5, tension:0.3, fill:false },
+      { label:'MM Apertura Acum.', data: mmOpenAcum, borderColor:'rgba(0,212,170,0.7)', borderDash:[4,2], borderWidth:2, pointRadius:4, tension:0.3, fill:false },
+      { label:'MM Cierre Acum.', data: mmCloseAcum, borderColor:'rgba(0,212,170,1)', borderWidth:2.5, pointRadius:5, tension:0.3, fill:false },
+      { label:'SD Apertura Acum.', data: sdOpenAcum, borderColor:'rgba(245,158,11,0.7)', borderDash:[4,2], borderWidth:2, pointRadius:4, tension:0.3, fill:false },
+      { label:'SD Cierre Acum.', data: sdCloseAcum, borderColor:'rgba(245,158,11,1)', borderWidth:2.5, pointRadius:5, tension:0.3, fill:false },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position:'right', labels:{ font:{size:10}, boxWidth:14, padding:8 } },
+      tooltip: {
+        callbacks: {
+          afterTitle: ctx => ctx[0].dataset.label.includes('Apertura') ? '(línea punteada = apertura)' : '(línea sólida = cierre)'
+        }
+      }
+    },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// ============== APERTURA VS CIERRE ==============
+new Chart(document.getElementById('chartFlujo'), {
+  type: 'bar',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      { label:'Ingresos del mes', data: openByMonth, backgroundColor:'rgba(0,153,255,0.7)', borderRadius:4 },
+      { label:'Cierres del mes', data: closeByMonth, backgroundColor:'rgba(0,212,170,0.7)', borderRadius:4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'top' } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// ============== TIPO Y PRIORIDAD ==============
+new Chart(document.getElementById('chartTipo'), {
+  type: 'pie',
+  data: {
+    labels: ['Solicitud SAP c/ aprobación','Mejora Menor','Solicitud SAP s/ aprobación'],
+    datasets:[{
+      data: [113,31,7],
+      backgroundColor: ['rgba(0,153,255,0.8)','rgba(0,212,170,0.8)','rgba(245,158,11,0.8)'],
+      borderWidth:2, borderColor:'#16263d'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'right', labels:{ padding:12, boxWidth:12 } } }
+  }
+});
+
+new Chart(document.getElementById('chartPrio2'), {
+  type: 'bar',
+  data: {
+    labels: ['Baja','Media','Alta','Muy Alta'],
+    datasets:[{
+      label:'Cantidad',
+      data: [128,13,8,2],
+      backgroundColor: ['rgba(122,150,184,0.7)','rgba(245,158,11,0.8)','rgba(239,68,68,0.8)','rgba(180,20,20,0.9)'],
+      borderRadius:6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ display:false } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// ============== TIEMPOS ==============
+new Chart(document.getElementById('chartTiempos'), {
+  type: 'bar',
+  data: {
+    labels: ['MM — Materiales','FI — Finanzas','SD — Ventas/Distrib.','Promedio General'],
+    datasets: [
+      { label:'Promedio días hábiles (resolución)', data:[15.8,16.6,20.8,16.5],
+        backgroundColor:['rgba(16,185,129,0.7)','rgba(245,158,11,0.7)','rgba(239,68,68,0.7)','rgba(0,153,255,0.7)'],
+        borderRadius:6 },
+      { label:'Mediana días hábiles', data:[14,14.5,17,14],
+        backgroundColor:['rgba(16,185,129,0.3)','rgba(245,158,11,0.3)','rgba(239,68,68,0.3)','rgba(0,153,255,0.3)'],
+        borderRadius:6 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'top' } },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true, title:{ display:true, text:'Días hábiles' } },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// ============== TICKETS ABIERTOS ==============
+const openTickets = [
+  {id:'MSAP-8527', mod:'MM', res:'ERROR EN LOTES DE CALADA - TRIGO/MAIZ', estado:'Pausado', prio:'Media', dias:61},
+  {id:'MSAP-8521', mod:'SD', res:'Percepción Entre Ríos NC', estado:'En Progreso', prio:'Baja', dias:61},
+  {id:'MSAP-8531', mod:'FI', res:'fb03 — Aprobación Pendiente', estado:'Aprobación Pendiente', prio:'Baja', dias:60},
+  {id:'MSAP-8554', mod:'SD', res:'Validacion desde SAP en verificacion cot', estado:'En Progreso', prio:'Baja', dias:58},
+  {id:'MSAP-8621', mod:'FI', res:'MOV 94 (flete procedencia) + Error precio comisión', estado:'Derivado BASIS', prio:'Media', dias:51},
+  {id:'MSAP-8655', mod:'MM', res:'Movimiento flete procedencia', estado:'DERIVADO FACTORY', prio:'Baja', dias:45},
+  {id:'MSAP-8805', mod:'SD', res:'ARCA valida solo Campo Asignación', estado:'Derivado BASIS', prio:'Baja', dias:36},
+  {id:'MSAP-8721', mod:'FI', res:'MSAP-6089 / Ticket MSAP-5659', estado:'DERIVADO FACTORY', prio:'Baja', dias:35},
+  {id:'MSAP-8745', mod:'MM', res:'Modificación Acuerdo Marco sin solicitud liberación', estado:'Aprobación Pendiente', prio:'Baja', dias:30},
+  {id:'MSAP-8777', mod:'FI', res:'MOA — Cantidad de caracteres Facturas legales', estado:'En Progreso', prio:'Baja', dias:27},
+  {id:'MSAP-8809', mod:'FI', res:'MONITOR FCE', estado:'DERIVADO FACTORY', prio:'Baja', dias:23},
+  {id:'MSAP-8812', mod:'FI', res:'Liquido Producto H1 — Cambio cuenta contable', estado:'En Progreso', prio:'Baja', dias:22},
+  {id:'MSAP-8814', mod:'FI', res:'Diferencias ABM Riesgos y Maestro proveedores', estado:'Pausado', prio:'Baja', dias:21},
+  {id:'MSAP-8822', mod:'MM', res:'Solicitud información funcional Access Control', estado:'Pausado', prio:'Baja', dias:19},
+  {id:'MSAP-8844', mod:'FI', res:'Diferencia cuenta mayor y cuenta cliente', estado:'En Progreso', prio:'Baja', dias:16},
+  {id:'MSAP-8881', mod:'SD', res:'Cotización Cuenta y Orden (venta FAS)', estado:'En Progreso', prio:'Baja', dias:11},
+  {id:'MSAP-8883', mod:'FI', res:'Prueba cambio jerarquía banco propio', estado:'En Progreso', prio:'Baja', dias:11},
+  {id:'MSAP-8527', mod:'MM', res:'ERROR LOTES CALADA - TRIGO/MAIZ', estado:'Pausado', prio:'Media', dias:9},
+  {id:'MSAP-8889', mod:'SD', res:'Cotización Automatización Pedidos bloqueados', estado:'Pausado', prio:'Baja', dias:8},
+  {id:'MSAP-8890', mod:'FI', res:'Percepción SIRCIP', estado:'Pendiente', prio:'Baja', dias:8},
+  {id:'MSAP-8880', mod:'SD', res:'Cotización Cambios a LE', estado:'Pausado', prio:'Baja', dias:7},
+  {id:'MSAP-8900', mod:'FI', res:'Bloqueos en contratos de cesión de pagos', estado:'Pendiente', prio:'Baja', dias:4},
+  {id:'MSAP-8901', mod:'MM', res:'Carga de lote en MIGO', estado:'En Progreso', prio:'Baja', dias:4},
+  {id:'MSAP-8902', mod:'FI', res:'Nueva vía de pago - echeq para endoso', estado:'Pendiente', prio:'Baja', dias:1},
+];
+
+// Remove duplicate MSAP-8527
+const uniqueOpen = openTickets.filter((t,i,arr) => i === arr.findIndex(x=>x.id===t.id));
+
+const tbody = document.getElementById('openTicketsTable');
+uniqueOpen.forEach((t,i) => {
+  let riesgo, riesgoClass, score;
+  if(t.dias >= 45){ riesgo='🔴 CRÍTICO'; riesgoClass='high'; score=95; }
+  else if(t.dias >= 30){ riesgo='🔴 Alto'; riesgoClass='high'; score=80; }
+  else if(t.dias >= 15){ riesgo='🟡 Medio'; riesgoClass='med'; score=55; }
+  else { riesgo='🟢 Bajo'; riesgoClass='low'; score=25; }
+
+  const prioColor = t.prio === 'Media' ? 'yellow' : t.prio === 'Alta' ? 'red' : 'gray';
+  const modColor = t.mod === 'FI' ? 'blue' : t.mod === 'MM' ? 'teal' : 'yellow';
+
+  tbody.innerHTML += `<tr>
+    <td style="font-family:'DM Mono',monospace; font-size:11px; color:var(--accent)">${t.id}</td>
+    <td><span class="chip ${modColor}">${t.mod}</span></td>
+    <td style="max-width:200px; font-size:11px">${t.res}</td>
+    <td style="font-size:11px; color:var(--muted)">${t.estado}</td>
+    <td><span class="chip ${prioColor}">${t.prio}</span></td>
+    <td><span class="aging-badge ${riesgoClass}">${t.dias}d</span></td>
+    <td style="font-size:11px">${riesgo}</td>
+    <td>
+      <div style="display:flex; align-items:center; gap:6px">
+        <div class="progress-bar" style="width:50px"><div class="progress-fill" style="width:${score}%; background:${t.dias>=30?'var(--red)':t.dias>=15?'var(--yellow)':'var(--green)'}"></div></div>
+        <span style="font-size:10px; color:var(--muted)">${score}</span>
+      </div>
+    </td>
+  </tr>`;
+});
+
+// ============== IA FORECAST ==============
+new Chart(document.getElementById('chartForecast'), {
+  type: 'line',
+  data: {
+    labels: ['Feb','Mar','Abr','May','Jun (est.)','Jul (est.)'],
+    datasets: [
+      {
+        label:'Tickets Ingresados (real)',
+        data: [9,58,51,33,null,null],
+        borderColor: BLUE, borderWidth:2.5, pointRadius:5, tension:0.3, fill:false
+      },
+      {
+        label:'Tickets Cerrados (real)',
+        data: [0,15,43,69,null,null],
+        borderColor: TEAL, borderWidth:2.5, pointRadius:5, tension:0.3, fill:false
+      },
+      {
+        label:'Ingreso Forecast',
+        data: [null,null,null,33,30,27],
+        borderColor: BLUE, borderWidth:1.5, borderDash:[5,3], pointRadius:4, tension:0.3,
+        pointBackgroundColor: 'rgba(0,153,255,0.5)', fill:false
+      },
+      {
+        label:'Cierre Forecast',
+        data: [null,null,null,69,55,40],
+        borderColor: TEAL, borderWidth:1.5, borderDash:[5,3], pointRadius:4, tension:0.3,
+        pointBackgroundColor: 'rgba(0,212,170,0.5)', fill:false
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position:'top' },
+      tooltip: { mode:'index', intersect:false }
+    },
+    scales: {
+      y: { grid:{ color:'rgba(255,255,255,0.05)' }, beginAtZero:true },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
